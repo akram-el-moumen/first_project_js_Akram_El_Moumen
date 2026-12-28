@@ -14,19 +14,6 @@ class Account {
     }
 }
 
-// class Login {
-//     constructor(email, password) {
-//         this.email = email
-//         this.password = password
-//     }
-// }
-
-// class ChangePassword {
-//     constructor(email, ChangedPassword) {
-//         this.email = email
-//         this.ChangedPassword = ChangedPassword
-//     }
-// }
 
 
 let user1 = new Account("akram el moumen", 18, "akram@gmail.com", "Akram123", "Akram123")
@@ -42,13 +29,6 @@ let loginEmail
 let loginPassword
 
 
-// const singin = () => {}
-
-
-// const login = () => {}
-
-
-// const changePassword = () => {}
 
 
 const checkName = (n) => {
