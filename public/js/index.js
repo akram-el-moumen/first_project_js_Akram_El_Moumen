@@ -32,113 +32,115 @@ let loginPassword
 
 
 const checkName = (n) => {
+    if (n == null) return null
     n = n.trim()
-    n = n.charAt(0).toUpperCase() + n.slice(1).toLowerCase()
 
-    while (n.length < 5) {
-        alert("the name can't be shorter than 5 character")
+    while (n.length < 5 || !/^[A-Za-z ]+$/.test(n)) {
 
+        alert("invalid name")
         n = prompt("enter your full name")
+        if (n == null) return null
+        n = n.trim()
+
     }
 
+    n = n
+        .split(/\s+/)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join(" ")
+
+    return n
 }
 
 const checkAge = (a) => {
 
+    if (a == null) return null
 
-    while (a.includes(" ")) {
-
-        alert("the age can't have spaces")
-        a = prompt("enter your age")
-    }
-
-    while (isNaN(a)) {
-
-        a = prompt("enter your age")
-    }
-
-    while (a == 0 || a.length >= 3) {
+    while (a.includes(" ") || isNaN(a) || a.trim() === "" || Number(a) === 0 || a.trim().length >= 3) {
 
         alert("invalid age try again")
+
         a = prompt("enter your age")
+
+        if (a == null) return null
+        
     }
+
+    return a.trim()
 }
 
 const checkEmail = (e) => {
 
-    while (e.includes(" ")) {
-
-        alert("the email can't have spaces")
-        e = prompt("enter your age")
-    }
-
-    while (e == null) {
-
-        e = prompt("enter your age")
-    }
-
-    while (e.length < 10) {
-
-        alert("the email can't have lesser than 10 characters")
-        e = prompt("enter your age")
-    }
-
-    while (!e.includes("@")) {
-
-        alert("the email's form has to be like 'example@gmail.com'")
-        e = prompt("enter your age")
-    }
-
+    if (e == null) return null
     e = e.toLowerCase().trim()
+
+    while (
+        e.includes(" ") ||
+        e.length < 10 ||
+        e.indexOf("@") === -1 ||
+        e.indexOf("@") !== e.lastIndexOf("@") ||
+        users.some((u) => u.email === e)
+) {
+        alert("invalid or already used email")
+        e = prompt("enter your email")
+        if (e == null) return null
+        e = e.toLowerCase().trim()
+    }
+
+    return e
 }
 
 const checkPassword = (p) => {
+    if (p == null) return null
+    const specials = ["@", "#", "-", "+", "*", "/"]
 
-    while (p.includes(" ")) {
+    while (p.includes(" ") || p.length < 7 || !specials.some((ch) => p.includes(ch))) {
 
-        alert("the password can't have spaces")
+        alert("invalid password")
         p = prompt("create your password")
+        if (p == null) return null
+
     }
 
-    while ((!p.includes(["@", "#", "-", "+", "*", "/"])).length === 1) {
-
-        alert("the password must contain at least one special character")
-        p = prompt("create your password")
-    }
-
-    while (p.length < 8) {
-
-        alert("the password can't be shorter than 8 characters")
-    }
+    return p
 }
 
 const confirmPassword = (c, p) => {
+    if (c == null) return null
 
     while (c != p) {
-
         alert("wrong password")
         c = prompt("confirm your password")
+        if (c == null) return null
     }
+
+    return c
 }
 
 const checkLogin = () => {
     if (loginEmail == null || loginPassword == null) {
-
-        return null;
-    } 
-
-    foundUser = users.find((u) => u.email === loginEmail.trim().toLowerCase());
-    while (!foundUser || foundUser.password !== loginPassword.trim()) {
-
-        alert("invalid email or password");
-        loginEmail = prompt("enter your email")
-        loginPassword = prompt("enter your password")
-        return null;
+        return null
     }
 
-    alert("logged in successfully");
-    return foundUser;
-};
+    let cleanEmail = loginEmail.trim().toLowerCase()
+    let cleanPassword = loginPassword.trim()
+    foundUser = users.find((u) => u.email === cleanEmail)
+
+    while (!foundUser || foundUser.password !== cleanPassword) {
+        alert("invalid email or password")
+        loginEmail = prompt("enter your email")
+        loginPassword = prompt("enter your password")
+        if (loginEmail == null || loginPassword == null) {
+            return null
+        }
+        cleanEmail = loginEmail.trim().toLowerCase()
+        cleanPassword = loginPassword.trim()
+        foundUser = users.find((u) => u.email === cleanEmail)
+    }
+
+    alert("logged in successfully")
+    return foundUser
+}
 
 
 
@@ -147,66 +149,52 @@ console.log("------------------------welcome to the bank------------------------
 
 let userService = prompt("choose a service: signup, login or exit")
 
-while (userService) {
-    if (userService == services[3]) {
+while (userService !== null) {
 
+    let cleanService = userService.toLowerCase().trim()
+
+    if (cleanService == services[3]) {
         alert("we hope that you liked our service")
-    } else if (userService == null) {
+        break
+        
+    } else if (services.includes(cleanService)) {
 
+        if (cleanService == services[0]) {
 
-    } else if (services.includes(userService.toLowerCase().trim())) {
+            let nom = checkName(prompt("enter your full name"))
+            if (nom == null) { userService = prompt("choose a service: signup, login or exit"); continue }
 
-        if (userService == services[0]) {
+            let age = checkAge(prompt("enter your age"))
+            if (age == null) { userService = prompt("choose a service: signup, login or exit"); continue }
 
+            let email = checkEmail(prompt("enter your email"))
+            if (email == null) { userService = prompt("choose a service: signup, login or exit"); continue }
 
-            let nom = prompt("enter your full name")
-            checkName(nom)
+            let password = checkPassword(prompt("create a password"))
+            if (password == null) { userService = prompt("choose a service: signup, login or exit"); continue }
 
-            let age = prompt("enter your age")
-            checkAge(age)
+            let confirmedPassword = confirmPassword(prompt("confirm your password"), password)
+            if (confirmedPassword == null) { userService = prompt("choose a service: signup, login or exit"); continue }
 
-            let email = prompt("enter your email")
-            checkEmail(email)
+            user2 = new Account(nom, age, email, password, confirmedPassword)
+            users.push(user2)
 
-            let password = prompt("create a password")
-            checkPassword(password)
+            alert("account has been created successfully. now go to log in")
 
-            let confirmedPassword = prompt("confirm your password")
-            confirmPassword(confirmedPassword, password)
-
-            if (nom, age, email, password) {
-
-                user2 = new Account(nom, age, email, password)
-                users.push(user2)
-            }
-
-            alert("account has been created successfully. no go to log in")
-
-            return;
-
-
-        } else if (userService == services[1]) {
-
+        } else if (cleanService == services[1]) {
 
             loginEmail = prompt("enter your email")
-
             loginPassword = prompt("enter your password")
 
-            checkLogin()
-            
+            foundUser = checkLogin()
 
-        } else if (userService == services[2]) {
-
-
-
-
+        } else if (cleanService == services[2]) {
 
         }
 
-
     } else {
-
         alert("we can't provide this service try again")
-        userService = prompt("choose a service: signup, login or exit")
     }
+
+    userService = prompt("choose a service: signup, login or exit")
 }
